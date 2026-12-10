@@ -60,7 +60,7 @@ struct LibraryView: View {
             }
         }
         .fullScreenCover(item: $openBook, onDismiss: { library.reload() }) { book in
-            ReaderView(book: book)
+            ReaderView(item: .local(book))
         }
         .sheet(isPresented: $showSettings) { ReaderSettingsView() }
         .onAppear { library.reload() }

@@ -11,6 +11,18 @@ Open your hand between flips. The little camera preview gets a green border when
 
 Also: tap the left/right edges or swipe to flip, tap the middle to show/hide controls, pinch or double-tap to zoom, a page slider, right-to-left (manga) mode, page-curl animation, and your place is remembered in each book.
 
+## Komga
+
+Open the **Komga** tab and enter your server address (e.g. `http://192.168.1.20:25600`) plus your Komga email/password or an API key. Then:
+
+- Browse libraries → series → books, with search and a **Continue reading** row.
+- Pages stream from the server (CBZ, CBR, PDF and image EPUBs), with the same hand gestures.
+- Read progress syncs back to Komga as you read.
+- Flip past the last page to get an "up next" card; flip again to open the next chapter/volume.
+- Swipe a book left to **download** it (CBZ/PDF) for offline reading; swipe right to mark read/unread.
+
+Plain-HTTP and local-network servers are allowed. The first time you connect, iOS will ask for Local Network permission. Tap Allow.
+
 ## Getting the IPA
 
 Every push to `main` runs the **Build IPA** GitHub Action. When it finishes, the IPA is attached to the newest release (Releases → `PinchReader.ipa`) and also saved as a workflow artifact. You can re-run it from Actions → Build IPA → Run workflow.

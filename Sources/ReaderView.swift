@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ReaderView: View {
-    let book: Book
 
     @StateObject private var model: ReaderModel
     @StateObject private var detector = HandGestureDetector()
@@ -22,9 +21,8 @@ struct ReaderView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
 
-    init(book: Book) {
-        self.book = book
-        _model = StateObject(wrappedValue: ReaderModel(book: book))
+    init(item: ReaderItem) {
+        _model = StateObject(wrappedValue: ReaderModel(item: item))
     }
 
     var body: some View {
@@ -34,7 +32,9 @@ struct ReaderView: View {
             if model.failed {
                 VStack(spacing: 14) {
                     Image(systemName: "exclamationmark.triangle").font(.largeTitle)
-                    Text("Couldn't open this file.")
+                    Text(model.item.failureMessage)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
                     Button("Back to library") { dismiss() }
                         .buttonStyle(.borderedProminent)
                 }
@@ -50,8 +50,25 @@ struct ReaderView: View {
                 )
                 .ignoresSafeArea()
 
-                if model.image == nil {
+                if model.pageLoadFailed {
+                    Button { model.retry() } label: {
+                        VStack(spacing: 8) {
+                            Image(systemName: "arrow.clockwise.circle.fill").font(.largeTitle)
+                            Text("Couldn't load page \(model.index + 1). Tap to retry.")
+                                .font(.footnote)
+                        }
+                        .padding(16)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .foregroundColor(.white)
+                } else if model.image == nil {
                     ProgressView().tint(.white)
+                }
+
+                if model.atEnd {
+                    endCard
+                        .transition(.opacity)
+                        .allowsHitTesting(false)
                 }
             }
 
@@ -74,6 +91,7 @@ struct ReaderView: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             detector.stop()
+            model.close()
         }
         .onChange(of: gesturesEnabled) { enabled in
             enabled ? detector.start() : detector.stop()
@@ -151,7 +169,7 @@ struct ReaderView: View {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left").font(.title3.weight(.semibold))
             }
-            Text(book.title)
+            Text(model.item.title)
                 .font(.headline)
                 .lineLimit(1)
             Spacer()
@@ -238,6 +256,30 @@ struct ReaderView: View {
         .foregroundColor(.white)
         .padding(12)
         .background(Color.red.opacity(0.8))
+    }
+
+    private var endCard: some View {
+        VStack(spacing: 6) {
+            Text("End of \(model.item.title)")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+            if let next = model.upNextTitle {
+                Text("Flip forward again to open")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.7))
+                Text(next)
+                    .font(.subheadline.bold())
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("That's the last page.")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.7))
+            }
+        }
+        .foregroundColor(.white)
+        .padding(18)
+        .frame(maxWidth: 300)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func flashBadge(_ gesture: PageGesture) -> some View {
